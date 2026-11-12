@@ -1,0 +1,32 @@
+<?php
+$content = ob_get_clean();
+?>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Project Journal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div>
+        <header class="site-header">
+            <strong>Project Journal</strong>
+            <?php if ($user): ?>
+                <nav aria-label="Main navigation">
+                    <a href="projects">Projects</a>
+                    <a href="profile">Profile</a>
+                </nav>
+                <form class="logout" method="post" action="auth?action=logout">
+                    <?php token(); ?>
+                    <button>Logout</button>
+                </form>
+            <?php endif; ?>
+        </header>
+        <main>
+            <?= $content ?>
+        </main>
+    </div>
+</body>
+</html>
