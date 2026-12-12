@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/common.php';
-requireProject($id);
+$project = requireProject($id);
+requireEditor($project);
 $entry = [];
 if ($entryId) {
     $entry = query('SELECT * FROM Journals WHERE journal_id=? AND project_id=?', [$entryId, $id])->fetch();
@@ -13,14 +14,26 @@ if ($post) {
     $content = trim($_POST['content']);
     if ($title === '' || strlen($title) > 150 || $content === '' || strlen($content) > 65535 ||
         !in_array($type, $entryTypes, true)) {
-        $error = 'Enter a title, entry type, and description.';
+        $error = 'Check the title, entry type, and entry text.';
     } elseif ($entryId) {
         query('UPDATE Journals SET title=?, entry_type=?, content=? WHERE journal_id=? AND project_id=?',
             [$title, $type, $content, $entryId, $id]);
         go('journal?project=' . $id);
     } else {
-        query('INSERT INTO Journals (title, entry_type, content, project_id, author_id) VALUES (?, ?, ?, ?, ?)',
-            [$title, $type, $content, $id, $user]);
+        $pdo->beginTransaction();
+        try {
+            if ($isAdmin || (int) $project['owner_id'] === (int) $user) {
+                query("INSERT INTO ProjectMembers (project_id, user_id, member_role)
+                    VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE member_role = member_role",
+                    [$id, $user, (int) $project['owner_id'] === (int) $user ? 'Owner' : 'Editor']);
+            }
+            query('INSERT INTO Journals (title, entry_type, content, project_id, author_id) VALUES (?, ?, ?, ?, ?)',
+                [$title, $type, $content, $id, $user]);
+            $pdo->commit();
+        } catch (PDOException $exception) {
+            $pdo->rollBack();
+            throw $exception;
+        }
         go('journal?project=' . $id);
     }
 }
@@ -38,7 +51,7 @@ ob_start();
             <option <?= $type === ($_POST['entry_type'] ?? $entry['entry_type'] ?? '') ? 'selected' : '' ?>><?= h($type) ?></option>
         <?php endforeach; ?>
     </select></label>
-    <label>Description<textarea name="content" required><?= h($_POST['content'] ?? $entry['content'] ?? '') ?></textarea></label>
+    <label>Entry<textarea name="content" required><?= h($_POST['content'] ?? $entry['content'] ?? '') ?></textarea></label>
     <button class="primary">Save Entry</button><a class="button" href="journal?project=<?= $id ?>">Cancel</a>
 </form>
 <?php require __DIR__ . '/layout.php'; ?>

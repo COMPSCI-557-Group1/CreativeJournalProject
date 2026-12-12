@@ -1,0 +1,2 @@
+RewriteEngine On
+RewriteRule ^(auth|projects|journal|project-form|entry-form|delete|files|download|members|profile|admin|admin-users|admin-projects|admin-journals)$ $1.php [END]

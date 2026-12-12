@@ -26,7 +26,7 @@ if ($post) {
             !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 255 ||
             strlen($password) < 8 || strlen($password) > 72 ||
             strpos($password, "\0") !== false) {
-            $error = 'Enter a username, valid email, and password of 8 to 72 bytes.';
+            $error = 'Check your username and email. Your password must be 8 to 72 bytes long.';
         } else {
             try {
                 query(

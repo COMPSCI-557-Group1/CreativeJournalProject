@@ -15,7 +15,7 @@ ob_start();
         </div>
         <div class="actions">
             <a class="button" href="journal?project=<?= h($project['project_id']) ?>">View</a>
-            <?php if ((int) $project['owner_id'] === $user): ?>
+            <?php if (($isAdmin || (int) $project['owner_id'] === $user)): ?>
                 <a class="button" href="project-form?project=<?= h($project['project_id']) ?>">Edit</a>
                 <a class="button danger" href="delete?project=<?= h($project['project_id']) ?>">Delete</a>
             <?php endif; ?>

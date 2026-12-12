@@ -1,55 +1,33 @@
 <?php
 require __DIR__ . '/common.php';
-
-$account = query(
-    'SELECT username, role FROM Users WHERE user_id = ?',
-    [$user]
-)->fetch();
-
-if (!$account || $account['role'] !== 'admin') {
-    stop('Administrator access required.', 403);
-}
-
+requireAdmin();
+$entries = query('SELECT j.*, p.title AS project_title, u.username FROM Journals j JOIN Projects p ON p.project_id=j.project_id JOIN Users u ON u.user_id=j.author_id ORDER BY j.journal_id DESC')->fetchAll();
 ob_start();
 ?>
-
-<h1>Journal Management</h1>
-<p>View and manage all journal entries in the system.</p>
-
 <nav class="actions tabs">
-    <a class="button" href="admin.php">Dashboard</a>
-    <a class="button" href="admin-users.php">Users</a>
-    <a class="button" href="admin-projects.php">Projects</a>
-    <a class="button primary" href="admin-journals.php">Journals</a>
+    <a class="button" href="admin">Dashboard</a>
+    <a class="button" href="admin-users">Users</a>
+    <a class="button" href="admin-projects">Projects</a>
+    <a class="button" href="admin-journals">Journals</a>
 </nav>
-
-<div class="bar">
-    <h2>All Journal Entries</h2>
-</div>
-
-<div class="admin-table-container">
-    <table class="admin-table">
-        <thead>
+<h1>Manage Journal Entries</h1>
+<p>Choose a project to add a journal entry.</p>
+<div class="admin-table-container"><table class="admin-table">
+    <thead><tr><th>Title</th><th>Project</th><th>Author</th><th>Type</th><th>Actions</th></tr></thead>
+    <tbody>
+        <?php if (!$entries): ?><tr><td colspan="5">No entries yet.</td></tr><?php endif; ?>
+        <?php foreach ($entries as $entry): ?>
             <tr>
-                <th>Journal ID</th>
-                <th>Title</th>
-                <th>Project</th>
-                <th>Author</th>
-                <th>Entry Type</th>
-                <th>Created At</th>
-                <th>Actions</th>
+                <td><?= h($entry['title']) ?></td>
+                <td><a href="journal?project=<?= (int) $entry['project_id'] ?>"><?= h($entry['project_title']) ?></a></td>
+                <td><?= h($entry['username']) ?></td>
+                <td><?= h($entry['entry_type']) ?></td>
+                <td class="actions">
+                    <a href="entry-form?project=<?= (int) $entry['project_id'] ?>&amp;entry=<?= (int) $entry['journal_id'] ?>">Edit</a>
+                    <a href="delete?project=<?= (int) $entry['project_id'] ?>&amp;entry=<?= (int) $entry['journal_id'] ?>">Delete</a>
+                </td>
             </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td colspan="7">Journal data pending integration.</td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-
-<div class="back">
-    <a href="admin.php">Back to Dashboard</a>
-</div>
-
+        <?php endforeach; ?>
+    </tbody>
+</table></div>
 <?php require __DIR__ . '/layout.php'; ?>

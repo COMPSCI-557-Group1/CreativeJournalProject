@@ -1,55 +1,32 @@
 <?php
 require __DIR__ . '/common.php';
-
-$account = query(
-    'SELECT username, role FROM Users WHERE user_id = ?',
-    [$user]
-)->fetch();
-
-if (!$account || $account['role'] !== 'admin') {
-    stop('Administrator access required.', 403);
-}
-
+requireAdmin();
+$projects = query('SELECT p.*, u.username FROM Projects p JOIN Users u ON u.user_id=p.owner_id ORDER BY p.project_id DESC')->fetchAll();
 ob_start();
 ?>
-
-<h1>Project Management</h1>
-<p>View and manage all projects in the system.</p>
-
 <nav class="actions tabs">
-    <a class="button" href="admin.php">Dashboard</a>
-    <a class="button" href="admin-users.php">Users</a>
-    <a class="button primary" href="admin-projects.php">Projects</a>
-    <a class="button" href="admin-journals.php">Journals</a>
+    <a class="button" href="admin">Dashboard</a>
+    <a class="button" href="admin-users">Users</a>
+    <a class="button" href="admin-projects">Projects</a>
+    <a class="button" href="admin-journals">Journals</a>
 </nav>
-
-<div class="bar">
-    <h2>All Projects</h2>
-</div>
-
-<div class="admin-table-container">
-    <table class="admin-table">
-        <thead>
+<div class="bar"><h1>Manage Projects</h1><a class="button primary" href="project-form">Add Project</a></div>
+<div class="admin-table-container"><table class="admin-table">
+    <thead><tr><th>Title</th><th>Owner</th><th>Type</th><th>Actions</th></tr></thead>
+    <tbody>
+        <?php if (!$projects): ?><tr><td colspan="4">No projects yet.</td></tr><?php endif; ?>
+        <?php foreach ($projects as $project): ?>
             <tr>
-                <th>Project ID</th>
-                <th>Title</th>
-                <th>Owner</th>
-                <th>Project Type</th>
-                <th>Start Date</th>
-                <th>End Date</th>
-                <th>Actions</th>
+                <td><?= h($project['title']) ?></td>
+                <td><?= h($project['username']) ?></td>
+                <td><?= h($project['project_type']) ?></td>
+                <td class="actions">
+                    <a href="journal?project=<?= (int) $project['project_id'] ?>">View</a>
+                    <a href="project-form?project=<?= (int) $project['project_id'] ?>">Edit</a>
+                    <a href="delete?project=<?= (int) $project['project_id'] ?>">Delete</a>
+                </td>
             </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td colspan="7">Project data pending integration.</td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-
-<div class="back">
-    <a href="admin.php">Back to Dashboard</a>
-</div>
-
+        <?php endforeach; ?>
+    </tbody>
+</table></div>
 <?php require __DIR__ . '/layout.php'; ?>
