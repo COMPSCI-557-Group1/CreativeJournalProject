@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/common.php';
 $project = requireProject($id);
-$owner = (int) $project['owner_id'] === $user;
+$owner = $isAdmin || (int) $project['owner_id'] === $user;
 $title = $project['title'];
 $back = 'projects';
 if ($entryId) {
@@ -15,7 +15,7 @@ if ($entryId) {
 }
 if ($post) {
     if ($entryId) query('DELETE FROM Journals WHERE journal_id=? AND project_id=?', [$entryId, $id]);
-    else query('DELETE FROM Projects WHERE project_id=? AND owner_id=?', [$id, $user]);
+    else query('DELETE FROM Projects WHERE project_id=? AND (owner_id=? OR (? + 0)=1)', [$id, $user, (int) $isAdmin]);
     go($back);
 }
 ob_start();

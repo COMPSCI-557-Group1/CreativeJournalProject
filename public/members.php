@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/common.php';
 $project = requireProject($id);
-if ((int) $project['owner_id'] !== $user) stop('Only the owner can manage members.', 403);
+if (!$isAdmin && (int) $project['owner_id'] !== $user) stop('Only the owner can manage members.', 403);
 $error = '';
 if ($post) {
     $member = query('SELECT user_id FROM Users WHERE username=?', [trim($_POST['username'])])->fetch();

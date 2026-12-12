@@ -30,11 +30,11 @@ function token() {
 }
 
 function requireProject($id) {
-    global $user;
+    global $user, $isAdmin;
     $project = query(
         'SELECT p.* FROM Projects p WHERE p.project_id = ? AND
-        (p.owner_id = ? OR EXISTS (SELECT 1 FROM ProjectMembers m WHERE m.project_id = p.project_id AND m.user_id = ?))',
-        [$id, $user, $user]
+        ((? + 0) = 1 OR p.owner_id = ? OR EXISTS (SELECT 1 FROM ProjectMembers m WHERE m.project_id = p.project_id AND m.user_id = ?))',
+        [$id, (int) $isAdmin, $user, $user]
     )->fetch();
     if (!$project) stop('This project could not be opened.');
     return $project;
@@ -55,4 +55,13 @@ $projectTypes = ['Course Project', 'Hackathon', 'Internship', 'Personal Project'
 $entryTypes = ['Progress', 'Decision', 'Challenge', 'Solution', 'Reflection', 'Meeting Notes', 'Other'];
 if (!$user && empty($publicPage)) {
     go('auth');
+}
+
+$isAdmin = $user && query('SELECT role FROM Users WHERE user_id = ?', [$user])->fetchColumn() === 'admin';
+
+function requireAdmin() {
+    global $isAdmin;
+    if (!$isAdmin) {
+        stop('Administrator access required.', 403);
+    }
 }

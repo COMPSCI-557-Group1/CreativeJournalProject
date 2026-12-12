@@ -21,15 +21,8 @@ $content = ob_get_clean();
                     <a href="projects">Projects</a>
                     <a href="profile">Profile</a>
 
-                    <?php
-                    $currentRole = query(
-                        'SELECT role FROM Users WHERE user_id = ?',
-                        [$user]
-                    )->fetchColumn();
-                    ?>
-
-                    <?php if ($currentRole === 'admin'): ?>
-                        <a href="admin.php">Admin Dashboard</a>
+                    <?php if ($isAdmin): ?>
+                        <a href="admin">Admin Dashboard</a>
                     <?php endif; ?>
                 </nav>
                 <form class="logout" method="post" action="auth?action=logout">

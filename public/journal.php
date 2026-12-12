@@ -9,7 +9,7 @@ ob_start();
 <h1><?= h($project['title']) ?></h1><p><?= h($project['description']) ?></p>
 <nav class="actions tabs">
     <a class="button" href="files?project=<?= $id ?>">Files</a>
-    <?php if ((int) $project['owner_id'] === $user): ?><a class="button" href="members?project=<?= $id ?>">Members</a><?php endif; ?>
+    <?php if (($isAdmin || (int) $project['owner_id'] === $user)): ?><a class="button" href="members?project=<?= $id ?>">Members</a><?php endif; ?>
 </nav>
 <div class="bar"><h2>Shared Journal</h2><a class="button primary" href="entry-form?project=<?= $id ?>">+ Add Entry</a></div>
 <?php if ($entries): ?>
@@ -29,7 +29,7 @@ ob_start();
         </div>
         <div class="actions">
             <a class="button" href="entry-form?project=<?= $id ?>&amp;entry=<?= h($entry['journal_id']) ?>">Edit</a>
-            <?php if ($user === (int) $project['owner_id'] || $user === (int) $entry['author_id']): ?>
+            <?php if ($isAdmin || $user === (int) $project['owner_id'] || $user === (int) $entry['author_id']): ?>
                 <a class="button danger" href="delete?project=<?= $id ?>&amp;entry=<?= h($entry['journal_id']) ?>">Delete</a>
             <?php endif; ?>
         </div>

@@ -1,72 +1,32 @@
 <?php
 require __DIR__ . '/common.php';
+requireAdmin();
 
-$account = query(
-    'SELECT username, role FROM Users WHERE user_id = ?',
-    [$user]
-)->fetch();
-
-if (!$account || $account['role'] !== 'admin') {
-    stop('Administrator access required.', 403);
-}
+$userCount = query('SELECT COUNT(*) FROM Users')->fetchColumn();
+$projectCount = query('SELECT COUNT(*) FROM Projects')->fetchColumn();
+$journalCount = query('SELECT COUNT(*) FROM Journals')->fetchColumn();
+$recent = query('SELECT p.*, u.username FROM Projects p JOIN Users u ON u.user_id=p.owner_id ORDER BY p.created_at DESC, p.project_id DESC LIMIT 5')->fetchAll();
 
 ob_start();
 ?>
-
-<h1>Administrator Dashboard</h1>
-<p>Welcome, <?= h($account['username']) ?>.
-    Manage users, projects, and journal entries.</p>
-
 <nav class="actions tabs">
-    <a class="button primary" href="admin.php">Dashboard</a>
-    <a class="button" href="admin-users.php">Users</a>
-    <a class="button" href="admin-projects.php">Projects</a>
-    <a class="button" href="admin-journals.php">Journals</a>
+    <a class="button" href="admin">Dashboard</a>
+    <a class="button" href="admin-users">Users</a>
+    <a class="button" href="admin-projects">Projects</a>
+    <a class="button" href="admin-journals">Journals</a>
 </nav>
-
+<h1>Administrator Dashboard</h1>
 <div class="admin-stats">
-    <div class="admin-stat">
-        <h2>Total Users</h2>
-        <div class="stat-number">—</div>
-        <a href="admin-users.php">Manage Users</a>
-    </div>
-
-    <div class="admin-stat">
-        <h2>Total Projects</h2>
-        <div class="stat-number">—</div>
-        <a href="admin-projects.php">Manage Projects</a>
-    </div>
-
-    <div class="admin-stat">
-        <h2>Journal Entries</h2>
-        <div class="stat-number">—</div>
-        <a href="admin-journals.php">Manage Journals</a>
-    </div>
+    <div class="admin-stat"><h2>Users</h2><div class="stat-number"><?= h($userCount) ?></div></div>
+    <div class="admin-stat"><h2>Projects</h2><div class="stat-number"><?= h($projectCount) ?></div></div>
+    <div class="admin-stat"><h2>Journal Entries</h2><div class="stat-number"><?= h($journalCount) ?></div></div>
 </div>
-
 <h2>Recent Projects</h2>
-
-<div class="admin-table-container">
-    <table class="admin-table">
-        <thead>
-            <tr>
-                <th>Project ID</th>
-                <th>Project Title</th>
-                <th>Owner</th>
-                <th>Project Type</th>
-                <th>Created At</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td colspan="5">Project data pending integration.</td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-
-<div class="back">
-    <a href="projects">Back to My Projects</a>
-</div>
-
+<?php if (!$recent): ?><p>No projects yet.</p><?php endif; ?>
+<?php foreach ($recent as $project): ?>
+    <article class="card">
+        <div><h2><?= h($project['title']) ?></h2><p>Owner: <?= h($project['username']) ?></p></div>
+        <a class="button" href="journal?project=<?= (int) $project['project_id'] ?>">Open</a>
+    </article>
+<?php endforeach; ?>
 <?php require __DIR__ . '/layout.php'; ?>
