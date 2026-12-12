@@ -12,14 +12,14 @@ if ($post) {
         $error = 'User not found.';
     } elseif (($_POST['action'] ?? '') === 'delete') {
         if ($targetId === (int) $user) {
-            $error = 'You cannot delete your own account here.';
+            $error = 'You cannot delete your own account.';
         } else {
             try {
                 query('DELETE FROM Users WHERE user_id=?', [$targetId]);
                 go('admin-users');
             } catch (PDOException $exception) {
                 if ($exception->getCode() !== '23000') throw $exception;
-                $error = 'This user owns projects, journal entries, or files. Remove or reassign those records first.';
+                $error = 'This account still has projects, entries, or files. Remove them or change their owner before deleting the account.';
             }
         }
     } else {
@@ -30,7 +30,7 @@ if ($post) {
             !filter_var($email, FILTER_VALIDATE_EMAIL) || !in_array($role, ['user', 'admin'], true)) {
             $error = 'Check the username, email, and role.';
         } elseif ($targetId === (int) $user && $role !== 'admin') {
-            $error = 'You cannot remove your own administrator role here.';
+            $error = 'You cannot change your own admin role.';
         } else {
             try {
                 query('UPDATE Users SET username=?, email=?, role=? WHERE user_id=?', [$username, $email, $role, $targetId]);
@@ -54,7 +54,7 @@ ob_start();
     <a class="button" href="admin-projects">Projects</a>
     <a class="button" href="admin-journals">Journals</a>
 </nav>
-<h1>User Management</h1>
+<h1>Manage Users</h1>
 <?php if ($error): ?><p role="alert" style="color: #b00020;"><?= h($error) ?></p><?php endif; ?>
 <?php if ($edit): ?>
     <form method="post">

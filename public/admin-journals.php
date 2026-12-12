@@ -10,8 +10,8 @@ ob_start();
     <a class="button" href="admin-projects">Projects</a>
     <a class="button" href="admin-journals">Journals</a>
 </nav>
-<h1>Journal Management</h1>
-<p>Open a project to add an entry.</p>
+<h1>Manage Journal Entries</h1>
+<p>Choose a project to add a journal entry.</p>
 <div class="admin-table-container"><table class="admin-table">
     <thead><tr><th>Title</th><th>Project</th><th>Author</th><th>Type</th><th>Actions</th></tr></thead>
     <tbody>

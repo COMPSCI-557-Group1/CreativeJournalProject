@@ -6,7 +6,7 @@ $error = '';
 if ($post) {
     $member = query('SELECT user_id FROM Users WHERE username=?', [trim($_POST['username'])])->fetch();
     if (!$member || (int) $member['user_id'] === $user) {
-        $error = 'Enter a teammate’s username.';
+        $error = 'Enter the username of someone with an account.';
     } else {
         query("INSERT INTO ProjectMembers (project_id, user_id, member_role) VALUES (?, ?, 'Editor')
             ON DUPLICATE KEY UPDATE member_role = 'Editor'", [$id, $member['user_id']]);

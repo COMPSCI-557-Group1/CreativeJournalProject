@@ -36,7 +36,7 @@ function requireProject($id) {
         ((? + 0) = 1 OR p.owner_id = ? OR EXISTS (SELECT 1 FROM ProjectMembers m WHERE m.project_id = p.project_id AND m.user_id = ?))',
         [$id, (int) $isAdmin, $user, $user]
     )->fetch();
-    if (!$project) stop('This project could not be opened.');
+    if (!$project) stop('Project not found or you do not have access.');
     return $project;
 }
 
@@ -62,6 +62,6 @@ $isAdmin = $user && query('SELECT role FROM Users WHERE user_id = ?', [$user])->
 function requireAdmin() {
     global $isAdmin;
     if (!$isAdmin) {
-        stop('Administrator access required.', 403);
+        stop('You need an admin account to open this page.', 403);
     }
 }

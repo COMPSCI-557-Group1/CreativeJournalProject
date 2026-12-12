@@ -13,7 +13,7 @@ if ($post) {
     $content = trim($_POST['content']);
     if ($title === '' || strlen($title) > 150 || $content === '' || strlen($content) > 65535 ||
         !in_array($type, $entryTypes, true)) {
-        $error = 'Enter a title, entry type, and description.';
+        $error = 'Check the title, entry type, and entry text.';
     } elseif ($entryId) {
         query('UPDATE Journals SET title=?, entry_type=?, content=? WHERE journal_id=? AND project_id=?',
             [$title, $type, $content, $entryId, $id]);
@@ -38,7 +38,7 @@ ob_start();
             <option <?= $type === ($_POST['entry_type'] ?? $entry['entry_type'] ?? '') ? 'selected' : '' ?>><?= h($type) ?></option>
         <?php endforeach; ?>
     </select></label>
-    <label>Description<textarea name="content" required><?= h($_POST['content'] ?? $entry['content'] ?? '') ?></textarea></label>
+    <label>Entry<textarea name="content" required><?= h($_POST['content'] ?? $entry['content'] ?? '') ?></textarea></label>
     <button class="primary">Save Entry</button><a class="button" href="journal?project=<?= $id ?>">Cancel</a>
 </form>
 <?php require __DIR__ . '/layout.php'; ?>

@@ -23,7 +23,7 @@ ob_start();
 <h1>Delete <?= $entryId ? 'Entry' : 'Project' ?>?</h1>
 <form method="post">
     <?php token(); ?><p><?= h($title) ?></p>
-    <?php if (!$entryId): ?><p>Its journal entries, members, and file records will also be removed.</p><?php endif; ?>
+    <?php if (!$entryId): ?><p>This also deletes the project’s entries, memberships, and file records.</p><?php endif; ?>
     <button class="danger">Delete</button><a class="button" href="<?= h($back) ?>">Cancel</a>
 </form>
 <?php require __DIR__ . '/layout.php'; ?>

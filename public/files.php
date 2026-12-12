@@ -15,18 +15,18 @@ if ($post) {
         $name === '' || strlen($name) > 255 || strlen($description) > 65535 ||
         !in_array($type, $types, true)) {
         $uploadErrors = [
-            UPLOAD_ERR_INI_SIZE => 'This file exceeds the server upload limit.',
+            UPLOAD_ERR_INI_SIZE => 'This file is larger than the server allows.',
             UPLOAD_ERR_FORM_SIZE => 'This file is too large.',
             UPLOAD_ERR_PARTIAL => 'The upload stopped early. Try again.',
             UPLOAD_ERR_NO_FILE => 'Choose a file to upload.',
             UPLOAD_ERR_NO_TMP_DIR => 'The server upload folder is missing.',
             UPLOAD_ERR_CANT_WRITE => 'The server could not write the uploaded file.',
-            UPLOAD_ERR_EXTENSION => 'The server blocked this upload.'
+            UPLOAD_ERR_EXTENSION => 'The server stopped the upload.'
         ];
         $error = $uploadErrors[$upload['error'] ?? UPLOAD_ERR_NO_FILE]
             ?? 'Check the file name, type, and description.';
     } elseif (!is_dir($uploadDirectory) || !is_writable($uploadDirectory)) {
-        $error = 'The upload folder could not be created or is not writable. Check $uploadDirectory in db.php.';
+        $error = 'Could not write to the upload folder. Check the folder setting in db.php.';
     } else {
         $storedName = bin2hex(random_bytes(20));
         $path = $uploadDirectory . '/' . $storedName;
@@ -61,7 +61,7 @@ ob_start();
     <label>Description<input name="description"></label>
     <button class="primary">Upload File</button>
 </form>
-<?php if (!$files): ?><p>No files have been added to this project.</p><?php endif; ?>
+<?php if (!$files): ?><p>No files uploaded yet.</p><?php endif; ?>
 <?php foreach ($files as $file): ?>
     <article class="card">
         <div><h2><?= h($file['file_name']) ?></h2><p><?= h($file['file_description']) ?></p>

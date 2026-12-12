@@ -15,7 +15,7 @@ ob_start();
     <a class="button" href="admin-projects">Projects</a>
     <a class="button" href="admin-journals">Journals</a>
 </nav>
-<h1>Administrator Dashboard</h1>
+<h1>Admin Dashboard</h1>
 <div class="admin-stats">
     <div class="admin-stat"><h2>Users</h2><div class="stat-number"><?= h($userCount) ?></div></div>
     <div class="admin-stat"><h2>Projects</h2><div class="stat-number"><?= h($projectCount) ?></div></div>
