@@ -4,6 +4,9 @@ requireProject($id);
 $types = ['Document', 'Image', 'Code', 'Diagram', 'Presentation', 'Other'];
 $error = '';
 if ($post) {
+    if (!is_dir($uploadDirectory)) {
+        @mkdir($uploadDirectory, 0750, true);
+    }
     $upload = $_FILES['file'] ?? [];
     $type = $_POST['file_type'] ?? '';
     $description = trim($_POST['description'] ?? '');
@@ -11,9 +14,19 @@ if ($post) {
     if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK ||
         $name === '' || strlen($name) > 255 || strlen($description) > 65535 ||
         !in_array($type, $types, true)) {
-        $error = 'Choose a file and a type. If the upload failed, try a smaller file.';
+        $uploadErrors = [
+            UPLOAD_ERR_INI_SIZE => 'This file exceeds the server upload limit.',
+            UPLOAD_ERR_FORM_SIZE => 'This file is too large.',
+            UPLOAD_ERR_PARTIAL => 'The upload stopped early. Try again.',
+            UPLOAD_ERR_NO_FILE => 'Choose a file to upload.',
+            UPLOAD_ERR_NO_TMP_DIR => 'The server upload folder is missing.',
+            UPLOAD_ERR_CANT_WRITE => 'The server could not write the uploaded file.',
+            UPLOAD_ERR_EXTENSION => 'The server blocked this upload.'
+        ];
+        $error = $uploadErrors[$upload['error'] ?? UPLOAD_ERR_NO_FILE]
+            ?? 'Check the file name, type, and description.';
     } elseif (!is_dir($uploadDirectory) || !is_writable($uploadDirectory)) {
-        $error = 'Uploads are unavailable. Check the upload folder settings.';
+        $error = 'The upload folder could not be created or is not writable. Check $uploadDirectory in db.php.';
     } else {
         $storedName = bin2hex(random_bytes(20));
         $path = $uploadDirectory . '/' . $storedName;
