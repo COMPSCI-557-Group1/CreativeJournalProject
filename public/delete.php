@@ -5,6 +5,7 @@ $owner = $isAdmin || (int) $project['owner_id'] === $user;
 $title = $project['title'];
 $back = 'projects';
 if ($entryId) {
+    requireEditor($project);
     $entry = query('SELECT * FROM Journals WHERE journal_id=? AND project_id=?', [$entryId, $id])->fetch();
     if (!$entry) stop('Entry not found.');
     if (!$owner && (int) $entry['author_id'] !== $user) stop('Only the entry author or project owner can delete this entry.', 403);

@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/common.php';
-requireProject($id);
+$project = requireProject($id);
+requireEditor($project);
 $entry = [];
 if ($entryId) {
     $entry = query('SELECT * FROM Journals WHERE journal_id=? AND project_id=?', [$entryId, $id])->fetch();
@@ -19,8 +20,20 @@ if ($post) {
             [$title, $type, $content, $entryId, $id]);
         go('journal?project=' . $id);
     } else {
-        query('INSERT INTO Journals (title, entry_type, content, project_id, author_id) VALUES (?, ?, ?, ?, ?)',
-            [$title, $type, $content, $id, $user]);
+        $pdo->beginTransaction();
+        try {
+            if ($isAdmin || (int) $project['owner_id'] === (int) $user) {
+                query("INSERT INTO ProjectMembers (project_id, user_id, member_role)
+                    VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE member_role = member_role",
+                    [$id, $user, (int) $project['owner_id'] === (int) $user ? 'Owner' : 'Editor']);
+            }
+            query('INSERT INTO Journals (title, entry_type, content, project_id, author_id) VALUES (?, ?, ?, ?, ?)',
+                [$title, $type, $content, $id, $user]);
+            $pdo->commit();
+        } catch (PDOException $exception) {
+            $pdo->rollBack();
+            throw $exception;
+        }
         go('journal?project=' . $id);
     }
 }

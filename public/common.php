@@ -32,9 +32,11 @@ function token() {
 function requireProject($id) {
     global $user, $isAdmin;
     $project = query(
-        'SELECT p.* FROM Projects p WHERE p.project_id = ? AND
+        'SELECT p.*, (SELECT m.member_role FROM ProjectMembers m
+            WHERE m.project_id = p.project_id AND m.user_id = ?) AS member_role
+        FROM Projects p WHERE p.project_id = ? AND
         ((? + 0) = 1 OR p.owner_id = ? OR EXISTS (SELECT 1 FROM ProjectMembers m WHERE m.project_id = p.project_id AND m.user_id = ?))',
-        [$id, (int) $isAdmin, $user, $user]
+        [$user, $id, (int) $isAdmin, $user, $user]
     )->fetch();
     if (!$project) stop('Project not found or you do not have access.');
     return $project;
@@ -63,5 +65,17 @@ function requireAdmin() {
     global $isAdmin;
     if (!$isAdmin) {
         stop('You need an admin account to open this page.', 403);
+    }
+}
+
+function canEditProject($project) {
+    global $user, $isAdmin;
+    return $isAdmin || (int) $project['owner_id'] === (int) $user ||
+        in_array($project['member_role'], ['Owner', 'Editor'], true);
+}
+
+function requireEditor($project) {
+    if (!canEditProject($project)) {
+        stop('You can view this project, but you cannot change it.', 403);
     }
 }

@@ -5,11 +5,11 @@ if (!$isAdmin && (int) $project['owner_id'] !== $user) stop('Only the owner can 
 $error = '';
 if ($post) {
     $member = query('SELECT user_id FROM Users WHERE username=?', [trim($_POST['username'])])->fetch();
-    if (!$member || (int) $member['user_id'] === $user) {
+    if (!$member || (int) $member['user_id'] === (int) $project['owner_id']) {
         $error = 'Enter the username of someone with an account.';
     } else {
         query("INSERT INTO ProjectMembers (project_id, user_id, member_role) VALUES (?, ?, 'Editor')
-            ON DUPLICATE KEY UPDATE member_role = 'Editor'", [$id, $member['user_id']]);
+            ON DUPLICATE KEY UPDATE member_role = member_role", [$id, $member['user_id']]);
         go('members?project=' . $id);
     }
 }

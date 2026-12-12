@@ -1,9 +1,10 @@
 <?php
 require __DIR__ . '/common.php';
-requireProject($id);
+$project = requireProject($id);
 $types = ['Document', 'Image', 'Code', 'Diagram', 'Presentation', 'Other'];
 $error = '';
 if ($post) {
+    requireEditor($project);
     if (!is_dir($uploadDirectory)) {
         @mkdir($uploadDirectory, 0750, true);
     }
@@ -49,6 +50,7 @@ ob_start();
 ?>
 <a href="journal?project=<?= $id ?>">← Back to Journal</a>
 <h1>Project Files</h1>
+<?php if (canEditProject($project)): ?>
 <form method="post" enctype="multipart/form-data">
     <?php token(); ?>
     <?php if ($error): ?>
@@ -61,6 +63,7 @@ ob_start();
     <label>Description<input name="description"></label>
     <button class="primary">Upload File</button>
 </form>
+<?php endif; ?>
 <?php if (!$files): ?><p>No files uploaded yet.</p><?php endif; ?>
 <?php foreach ($files as $file): ?>
     <article class="card">
