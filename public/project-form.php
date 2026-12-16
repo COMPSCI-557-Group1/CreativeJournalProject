@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/common.php';
 $project = $id ? requireProject($id) : [];
-if ($id && (int) $project['owner_id'] !== $user) stop('Only the owner can edit this project.', 403);
+if ($id && !$isAdmin && (int) $project['owner_id'] !== $user) stop('Only the owner can edit this project.', 403);
 $error = '';
 if ($post) {
     $title = trim($_POST['title']);
@@ -14,7 +14,7 @@ if ($post) {
         $error = 'Check the title, project type, and dates.';
     } elseif ($id) {
         query('UPDATE Projects SET title=?, description=?, project_type=?, start_date=?, end_date=?
-            WHERE project_id=? AND owner_id=?', array_merge($values, [$id, $user]));
+            WHERE project_id=? AND (owner_id=? OR (? + 0)=1)', array_merge($values, [$id, $user, (int) $isAdmin]));
         go('projects');
     } else {
         query('INSERT INTO Projects (title, description, project_type, start_date, end_date, owner_id)

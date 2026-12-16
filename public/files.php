@@ -1,9 +1,13 @@
 <?php
 require __DIR__ . '/common.php';
-requireProject($id);
+$project = requireProject($id);
 $types = ['Document', 'Image', 'Code', 'Diagram', 'Presentation', 'Other'];
 $error = '';
 if ($post) {
+    requireEditor($project);
+    if (!is_dir($uploadDirectory)) {
+        @mkdir($uploadDirectory, 0750, true);
+    }
     $upload = $_FILES['file'] ?? [];
     $type = $_POST['file_type'] ?? '';
     $description = trim($_POST['description'] ?? '');
@@ -11,9 +15,19 @@ if ($post) {
     if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK ||
         $name === '' || strlen($name) > 255 || strlen($description) > 65535 ||
         !in_array($type, $types, true)) {
-        $error = 'Choose a file and a type. If the upload failed, try a smaller file.';
+        $uploadErrors = [
+            UPLOAD_ERR_INI_SIZE => 'This file is larger than the server allows.',
+            UPLOAD_ERR_FORM_SIZE => 'This file is too large.',
+            UPLOAD_ERR_PARTIAL => 'The upload stopped early. Try again.',
+            UPLOAD_ERR_NO_FILE => 'Choose a file to upload.',
+            UPLOAD_ERR_NO_TMP_DIR => 'The server upload folder is missing.',
+            UPLOAD_ERR_CANT_WRITE => 'The server could not write the uploaded file.',
+            UPLOAD_ERR_EXTENSION => 'The server stopped the upload.'
+        ];
+        $error = $uploadErrors[$upload['error'] ?? UPLOAD_ERR_NO_FILE]
+            ?? 'Check the file name, type, and description.';
     } elseif (!is_dir($uploadDirectory) || !is_writable($uploadDirectory)) {
-        $error = 'Uploads are unavailable. Check the upload folder settings.';
+        $error = 'Could not write to the upload folder. Check the folder setting in db.php.';
     } else {
         $storedName = bin2hex(random_bytes(20));
         $path = $uploadDirectory . '/' . $storedName;
@@ -36,6 +50,7 @@ ob_start();
 ?>
 <a href="journal?project=<?= $id ?>">← Back to Journal</a>
 <h1>Project Files</h1>
+<?php if (canEditProject($project)): ?>
 <form method="post" enctype="multipart/form-data">
     <?php token(); ?>
     <?php if ($error): ?>
@@ -48,7 +63,8 @@ ob_start();
     <label>Description<input name="description"></label>
     <button class="primary">Upload File</button>
 </form>
-<?php if (!$files): ?><p>No files have been added to this project.</p><?php endif; ?>
+<?php endif; ?>
+<?php if (!$files): ?><p>No files uploaded yet.</p><?php endif; ?>
 <?php foreach ($files as $file): ?>
     <article class="card">
         <div><h2><?= h($file['file_name']) ?></h2><p><?= h($file['file_description']) ?></p>
