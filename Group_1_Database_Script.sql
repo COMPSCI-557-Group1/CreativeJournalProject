@@ -173,29 +173,6 @@ CREATE TABLE Files (
         CHECK (file_type IN ('Document', 'Image', 'Code', 'Diagram', 'Presentation', 'Other'))
 );
 
--- TABLE 6: AUDIT LOG
--- Used by admins
-
-CREATE TABLE AuditLog (
-    audit_id INT AUTO_INCREMENT,
-    user_id INT NULL,
-    action_type VARCHAR(20) NOT NULL,
-    description TEXT,
-    action_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT pk_audit_log
-        PRIMARY KEY (audit_id),
-
-    CONSTRAINT fk_audit_user
-        FOREIGN KEY (user_id)
-        REFERENCES Users(user_id)
-        ON DELETE SET NULL
-        ON UPDATE CASCADE,
-
-    CONSTRAINT chk_audit_action
-        CHECK (action_type IN ('INSERT', 'UPDATE', 'DELETE'))
-);
-
 -- ADDITIONAL INDEXES
 
 -- Get projects owned by a user
@@ -437,7 +414,6 @@ DELIMITER ;
 
 
 -- STORED FUNCTION
-
 -- (Get number of projects for a user)
 
 DELIMITER //
